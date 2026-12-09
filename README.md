@@ -35,7 +35,7 @@ Start the backend:
 ```bash
 npm run dev
 ```
-Backend runs at `http://localhost:5000`.
+Backend runs at `http://localhost:5000`; API endpoints use `/api`.
 
 **Important:** Never share your `.env` file or commit it to GitHub. Do not create admin accounts through the public registration form.
 
@@ -63,4 +63,18 @@ Open the Vite URL shown in the terminal (normally `http://localhost:5173`).
 | POST | `/api/notes` | Logged in | Upload PDF note |
 | DELETE | `/api/notes/:id` | Owner or admin | Delete note |
 
-Uploaded PDFs are stored in `backend/uploads` for this starter version. For production deployment, use cloud object storage (e.g. Cloudinary or S3) and configure file access carefully.
+Uploaded PDFs are stored in MongoDB GridFS, so they persist across local restarts and serverless deployments.
+
+## Vercel deployment
+
+1. Import the `student-notes-hub` folder in Vercel.
+2. Set the Vercel project root to `student-notes-hub`; do not set `frontend` as the root.
+3. In **Project Settings > Environment Variables**, add:
+   - `MONGO_URI`
+   - `JWT_SECRET`
+   - `CLIENT_URL=https://student-notes-hub-xi.vercel.app` if using a separate frontend domain
+   - `ADMIN_NAME`, `ADMIN_EMAIL`, and `ADMIN_PASSWORD` if using the admin seed script
+4. Configure MongoDB Atlas network access for your Vercel deployment. Prefer a Vercel-compatible IP allowlist; if your plan requires `0.0.0.0/0`, use a strong database password and least-privilege database user.
+5. Deploy, then seed the admin account locally with `cd backend && npm run seed:admin` after setting the same MongoDB URI and admin variables in your local `backend/.env`.
+
+The repository includes [vercel.json](./vercel.json) to build the Vite frontend and route API requests to the Express function.
