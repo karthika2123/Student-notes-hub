@@ -1,7 +1,18 @@
 import mongoose from "mongoose";
 
-export default async function connectDB() {
-  if (!process.env.MONGO_URI) throw new Error("MONGO_URI is missing. Add it to backend/.env");
-  await mongoose.connect(process.env.MONGO_URI);
-  console.log("MongoDB connected successfully");
-}
+const connectDB = async () => {
+    try {
+        if (mongoose.connection.readyState === 1) {
+            return;
+        }
+
+        await mongoose.connect(process.env.MONGO_URI);
+
+        console.log("MongoDB Atlas Connected Successfully!");
+    } catch (error) {
+        console.error("MongoDB Connection Error:", error.message);
+        throw error;
+    }
+};
+
+export default connectDB;
