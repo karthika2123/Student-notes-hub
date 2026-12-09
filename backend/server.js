@@ -22,10 +22,20 @@ const app = express();
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
+
 const allowedOrigins = [
   "http://localhost:5173",
-  "https://student-notes-hub-xi.vercel.app"
+  "https://student-notes-hub-one.vercel.app",
+  ...(process.env.CLIENT_URL || "")
+    .split(",")
+    .map(origin => origin.trim().replace(/\/+$/, ""))
+    .filter(Boolean)
 ];
+
+app.use(cors({
+  origin: allowedOrigins
+}));
+
 
 app.use(cors({
     origin: allowedOrigins
